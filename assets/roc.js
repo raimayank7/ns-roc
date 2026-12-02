@@ -27,7 +27,7 @@
     var opts = Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(store[k].name || T('rc.noname')) + '</option>'; }).join('');
     root.innerHTML = '<div class="cm-bar"><label class="cm-pick"><span>' + esc(T('rc.file')) + '</span> <select id="rc-file">' + opts + '</select></label>' +
       '<button type="button" class="btn sm" data-rc="new">' + esc(T('rc.new')) + '</button><button type="button" class="btn sm" data-rc="del">' + esc(T('rc.del')) + '</button>' +
-      '<button type="button" class="btn sm" data-rc="bk">' + esc(T('rc.backup')) + '</button><label class="btn sm cm-file">' + esc(T('rc.restore')) + '<input type="file" accept=".json,application/json" id="rc-open" hidden></label></div>' +
+      '<button type="button" class="btn sm" data-rc="bk">' + esc(T('rc.backup')) + '</button><label class="btn sm cm-file">' + esc(T('rc.restore')) + '<input type="file" accept=".nsbiz,.json,application/json" id="rc-open" hidden></label></div>' +
       '<div class="cm-tabs" role="tablist">' + TABS.map(function (k, i) { return '<button type="button" role="tab" class="btn sm' + (k === tab ? ' primary' : '') + '" aria-selected="' + (k === tab) + '" data-tab="' + k + '">' + (i + 1) + '. ' + esc(T('rc.t.' + k)) + '</button>'; }).join('') + '</div><div id="rc-body"></div>';
     body();
   }
@@ -118,7 +118,7 @@
     var a = b.getAttribute('data-rc'), x = f();
     if (a === 'new') { var z = fresh(); store[z.id] = z; cur = z.id; tab = 'co'; save(); shell(); }
     else if (a === 'del') { if (!confirm(T('rc.delask'))) return; delete store[cur]; cur = Object.keys(store)[0]; if (!cur) { var w = fresh(); store[w.id] = w; cur = w.id; } save(); shell(); }
-    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-roc', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'company-files-' + new Date().toISOString().slice(0, 10) + '.json');
+    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-roc', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'company-files-' + new Date().toISOString().slice(0, 10) + '.nsbiz');
     else if (a === 'addrow') { x[b.getAttribute('data-l')].push({}); save(); body(); }
     else if (a === 'delrow') { x[b.getAttribute('data-l')].splice(+b.getAttribute('data-i'), 1); save(); body(); }
     else if (a === 'addbm') { x.boards.push(''); save(); body(); }
