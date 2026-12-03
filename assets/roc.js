@@ -20,8 +20,9 @@
   var COLS = { directors: ['name', 'din', 'pan', 'desig', 'addr', 'from', 'to'], members: ['folio', 'name', 'addr', 'pan', 'cls', 'shares', 'nominal', 'paid', 'date', 'transfer'], charges: ['id', 'holder', 'amount', 'created', 'property', 'modified', 'satisfied'] };
   var DATE = { from: 1, to: 1, date: 1, created: 1, modified: 1, satisfied: 1 }, NUM = { shares: 1, nominal: 1, paid: 1, amount: 1 };
 
-  function inp(path, v, attrs) { return '<input data-p="' + path + '" value="' + esc(v == null ? '' : v) + '"' + (attrs == null ? '' : attrs) + '>'; }
-  function fld(lab, path, v, wide, attrs) { return '<div class="f' + (wide ? ' wide' : '') + '"><label>' + esc(lab) + '</label>' + inp(path, v, attrs) + '</div>'; }
+  function fid(path) { return 'f-' + String(path).replace(/[^A-Za-z0-9]+/g, '-'); }
+  function inp(path, v, attrs) { return '<input id="' + fid(path) + '" data-p="' + path + '" value="' + esc(v == null ? '' : v) + '"' + (attrs == null ? '' : attrs) + '>'; }
+  function fld(lab, path, v, wide, attrs) { return '<div class="f' + (wide ? ' wide' : '') + '"><label for="' + fid(path) + '">' + esc(lab) + '</label>' + inp(path, v, attrs) + '</div>'; }
   function sel(lab, path, v, opts) { return '<div class="f"><label>' + esc(lab) + '</label><select data-p="' + path + '">' + opts.map(function (o) { return '<option value="' + o + '"' + (String(o) === String(v) ? ' selected' : '') + '>' + esc(T('rc.o.' + o)) + '</option>'; }).join('') + '</select></div>'; }
   function shell() {
     var opts = Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(store[k].name || T('rc.noname')) + '</option>'; }).join('');
