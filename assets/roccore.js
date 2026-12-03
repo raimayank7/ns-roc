@@ -64,6 +64,18 @@
     var r = RES.filter(function (x) { return x[0] === k; })[0]; if (!r) return '';
     return r[4].replace(/\{(\w+)\}/g, function (m, p) { return v[p] != null && String(v[p]).trim() ? String(v[p]) : '__________'; });
   }
-  var API = { calendar: calendar, lateFee: lateFee, boardCheck: boardCheck, noticeBy: noticeBy, RES: RES, resText: resText, add: add, days: days };
+  /* normal filing fee for a company with share capital, by nominal capital, and the additional fee for delay, as the MCA instruction
+     kits print them from the Companies (Registration Offices and Fees) Rules, 2014 (kit for INC-20A, Tables 1 and 2, read 3 Dec 2026).
+     Forms with a per-day fee (AOC-4, MGT-7: lateFee above) do not use Table 2. gov-data 3 Dec 2026 */
+  var FEE1 = [[100000, 200], [500000, 300], [2500000, 400], [10000000, 500], [Infinity, 600]];
+  var FEE2 = [[0, 0], [30, 2], [60, 4], [90, 6], [180, 10], [Infinity, 12]];
+  function filingFee(capital, late) {
+    var c = +capital || 0, n = Math.max(0, +late || 0), f = FEE1.filter(function (x) { return c < x[0]; })[0][1];
+    var m = n === 0 ? 0 : FEE2.filter(function (x) { return n <= x[0]; })[0][1];
+    return { normal: f, times: m, extra: f * m, total: f + f * m };
+  }
+  /* DIR-3 KYC web: nil within time, Rs 5,000 late or to reactivate a DIN, Rs 500 for each later filing of a change (G.S.R. 300(E), 21 Apr 2026) */
+  var DIR3KYC = { ontime: 0, late: 5000, change: 500 };
+  var API = { filingFee: filingFee, DIR3KYC: DIR3KYC, calendar: calendar, lateFee: lateFee, boardCheck: boardCheck, noticeBy: noticeBy, RES: RES, resText: resText, add: add, days: days };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.NSRoc = API;
 })(this);
