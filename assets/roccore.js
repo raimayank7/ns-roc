@@ -38,7 +38,9 @@
     var ds = dates.filter(function (x) { return d(x); }).sort(), gaps = [];
     for (var i = 1; i < ds.length; i++) gaps.push(days(ds[i - 1], ds[i]));
     var maxGap = gaps.length ? Math.max.apply(null, gaps) : null;
-    return { count: ds.length, maxGap: maxGap, ok: small ? ds.length >= 2 && (maxGap == null || maxGap >= 90) : ds.length >= 4 && (maxGap == null || maxGap <= 120) };
+    var half = function (x) { return x.slice(0, 4) + (+x.slice(5, 7) > 6 ? 'b' : 'a'); };
+    var apart = ds.some(function (a) { return ds.some(function (b) { return half(a) < half(b) && days(a, b) >= 90; }); });
+    return { count: ds.length, maxGap: maxGap, ok: small ? apart : ds.length >= 4 && (maxGap == null || maxGap <= 120) };
   }
   /* notice: board meeting 7 days (s.173(3)); general meeting 21 clear days (s.101(1)) - "clear days" leave out the day of sending and the day of the meeting */
   function noticeBy(meet, kind) { if (!d(meet)) return ''; return kind === 'board' ? add(meet, -7) : add(meet, -22); }
